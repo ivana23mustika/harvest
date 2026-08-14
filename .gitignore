@@ -1,0 +1,17 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary / Scratch Files
+*.tmp
+*.log
+scratch_*.xml
+*.docx
+*.xlsx
+*.pptx
+*.ps1
+extracted_units/
+MEIHUA 4/
+unit_details.txt
+meihua_summary.txt
