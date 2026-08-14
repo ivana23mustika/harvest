@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebun Mandarin Cilik (萌萌小农场) - Game Belajar Mandarin Kelas 1 SD</title>
+  <meta name="description" content="Game edukasi simulasi berkebun gaya Harvest Moon yang imut untuk belajar Bahasa Mandarin anak Kelas 1 SD. Belajar Hanzi, Pinyin, dan suara pelafalan sambil bertani!">
+  
+  <!-- Google Fonts: Fredoka & Quicksand untuk nuansa imut, Noto Sans SC untuk Hanzi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="weather-sunny">
+  
+  <!-- BACKGROUND FLOATING CLOUDS & NATURE AMBIENCE -->
+  <div class="sky-clouds-container">
+    <div class="floating-cloud cloud-1">☁️</div>
+    <div class="floating-cloud cloud-2">⛅</div>
+    <div class="floating-cloud cloud-3">☁️</div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- MAIN GAME CONTAINER -->
+  <div class="game-wrapper">
+    
+    <!-- TOP HEADER / STATUS BAR -->
+    <header class="top-status-bar">
+      <div class="farmer-profile-card">
+        <div class="farmer-avatar-circle">
+          <span class="avatar-emoji">👨‍🌾</span>
+          <span class="level-badge" id="top-level-num">1</span>
+        </div>
+        <div class="farmer-meta">
+          <div class="farmer-title-row">
+            <span class="farmer-name">Petani Cilik</span>
+            <span class="farmer-rank" id="top-farmer-title">Pekebun Pemula</span>
+          </div>
+          <div class="exp-bar-container" title="Bintang Pengalaman">
+            <div class="exp-bar-fill" id="top-exp-fill" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-hud-controls">
+        <div class="gold-coin-pill" title="Koin Emas Hasil Panen">
+          <span class="coin-icon">🪙</span>
+          <span class="coin-amount" id="top-gold-count">50</span>
+          <span class="coin-label">Koin</span>
+        </div>
+
+        <button id="btn-weather-toggle" class="hud-pill-btn" title="Ganti Cuaca">
+          ☀️ Hari Cerah (晴天)
+        </button>
+
+        <button id="btn-bgm-toggle" class="hud-pill-btn" onclick="window.farmGame.toggleBGM()" title="Nyalakan / Matikan Musik Kalimba">
+          🎵 Musik: OFF
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS (HARVEST MOON COZY WOOD STYLE) -->
+    <nav class="main-game-nav">
+      <button class="nav-btn active" data-view="farm" id="nav-farm">
+        <span class="nav-icon">🌾</span>
+        <span class="nav-label">Ladang Kebun (农田)</span>
+      </button>
+      <button class="nav-btn" data-view="barn" id="nav-barn">
+        <span class="nav-icon">🐄</span>
+        <span class="nav-label">Kandang Hewan (牧场)</span>
+      </button>
+      <button class="nav-btn" data-view="market" id="nav-market">
+        <span class="nav-icon">🏬</span>
+        <span class="nav-label">Pasar & Misi (集市)</span>
+      </button>
+      <button class="nav-btn" data-view="book" id="nav-book">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Buku Hanzi (魔法书)</span>
+      </button>
+      <button class="nav-btn" data-view="games" id="nav-games">
+        <span class="nav-icon">🎮</span>
+        <span class="nav-label">Mini-Games (游乐园)</span>
+      </button>
+      <button class="nav-btn" data-view="achievements" id="nav-achievements">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-label">Prestasi (贴纸簿)</span>
+      </button>
+    </nav>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="game-viewport">
+      
+      <!-- =========================================================================
+           VIEW 1: LADANG KEBUN (农田 Nóngtián)
+           ========================================================================= -->
+      <section id="view-farm" class="game-view-section active">
+        <div class="farm-scenery-header">
+          <div class="farmhouse-banner">
+            <span class="farmhouse-icon">🏡</span>
+            <div class="farmhouse-text">
+              <h2>Kebun Mandarin Cilik (萌萌农田)</h2>
+              <p>Gemburkan tanah (土), tanam benih (种子), siram air (水), lalu panen buah manis!</p>
+            </div>
+          </div>
+          <div class="quick-mandarin-helper">
+            <span class="helper-hint">💡 Kata Kunci:</span>
+            <button class="btn-sound-tag" onclick="audio.speak('水')">💧 水 (shuǐ - Air)</button>
+            <button class="btn-sound-tag" onclick="audio.speak('日')">☀️ 日 (rì - Matahari)</button>
+            <button class="btn-sound-tag" onclick="audio.speak('土')">🌱 土 (tǔ - Tanah)</button>
+          </div>
+        </div>
+
+        <!-- AREA DEKORASI YANG TERPASANG DI KEBUN -->
+        <div id="farm-decorations-layer" class="farm-decorations-layer"></div>
+
+        <!-- GRID PETAK LADANG 3x3 -->
+        <div class="farm-grid-board-frame">
+          <div id="farm-grid" class="farm-grid">
+            <!-- Diisi secara dinamis oleh js/farm.js -->
+          </div>
+        </div>
+
+        <div class="farm-bottom-tips">
+          <span class="tip-sparkle">✨</span>
+          <span>Tip: Klik petak tanah untuk menanam. Jawab tantangan Mandarin untuk mempercepat panen!</span>
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           VIEW 2: KANDANG HEWAN (动物牧场 Mùchǎng)
+           ========================================================================= -->
+      <section id="view-barn" class="game-view-section">
+        <div class="section-title-banner">
+          <span class="section-icon">🐄</span>
+          <div>
+            <h2>Kandang & Padang Rumput Hewan (牧场)</h2>
+            <p>Sapa hewan ternak, dengarkan suaranya, dan beri makan dengan kata Mandarin yang tepat!</p>
+          </div>
+        </div>
+
+        <div id="barn-animals-container" class="barn-animals-grid">
+          <!-- Diisi secara dinamis oleh js/barn.js -->
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           VIEW 3: PASAR, MISI & GUDANG (集市与订单 Jíshì)
+           ========================================================================= -->
+      <section id="view-market" class="game-view-section">
+        <div class="section-title-banner">
+          <span class="section-icon">🏬</span>
+          <div>
+            <h2>Pasar Desa & Toko Paman Li (集市)</h2>
+            <p>Kirim pesanan hasil panen ke warga desa, jual hasil panen, atau beli dekorasi kebun!</p>
+          </div>
+        </div>
+
+        <div class="market-subsections">
+          <!-- Misi Pesanan Penduduk -->
+          <div class="market-block">
+            <h3 class="block-title">📜 Pesanan Warga Desa (村民订单)</h3>
+            <div id="market-orders-container" class="market-orders-grid"></div>
+          </div>
+
+          <!-- Lumbung Penyimpanan & Penjualan Hasil Panen -->
+          <div class="market-block">
+            <h3 class="block-title">🧺 Lumbung Hasil Panen (谷仓出售)</h3>
+            <div id="market-inventory-grid" class="inventory-grid"></div>
+          </div>
+
+          <!-- Toko Dekorasi Kebun -->
+          <div class="market-block">
+            <h3 class="block-title">🎡 Toko Dekorasi Kebun (农场装饰)</h3>
+            <div id="decor-shop-grid" class="decor-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           VIEW 4: BUKU AJAIB HANZI & LATIHAN MENULIS (魔法汉字书)
+           ========================================================================= -->
+      <section id="view-book" class="game-view-section">
+        <div class="section-title-banner">
+          <span class="section-icon">📖</span>
+          <div>
+            <h2>Buku Ajaib & Latihan Menulis Hanzi (魔法汉字书)</h2>
+            <p>Pelajari kosakata Mandarin Kelas 1 SD dan latih goresan jarimu di kotak kaligrafi 米字格!</p>
+          </div>
+        </div>
+
+        <!-- Filter Kategori Materi -->
+        <div id="book-category-tabs" class="book-category-tabs"></div>
+
+        <div class="book-main-layout">
+          <!-- Daftar Kartu Kosakata -->
+          <div class="book-vocab-sidebar">
+            <div id="book-vocab-grid" class="book-vocab-grid"></div>
+          </div>
+
+          <!-- Panel Detail & Kanvas Menulis -->
+          <div id="book-detail-panel" class="book-detail-panel">
+            <div class="vocab-card-large">
+              <div class="vocab-top-meta">
+                <span id="detail-strokes" class="badge-strokes">Goresan</span>
+                <button class="btn-voice-large" onclick="audio.speak(document.getElementById('detail-hanzi').textContent)">
+                  🔊 Dengarkan Pelafalan Asli
+                </button>
+                <button class="btn-voice-slow" onclick="audio.speak(document.getElementById('detail-hanzi').textContent, 0.6)">
+                  🐢 Suara Pelan
+                </button>
+              </div>
+
+              <div class="vocab-main-display">
+                <h1 id="detail-hanzi" class="detail-hanzi">水</h1>
+                <div id="detail-pinyin" class="detail-pinyin">shuǐ</div>
+                <div id="detail-arti" class="detail-arti">Air</div>
+                <p id="detail-desc" class="detail-desc">Penting untuk menyiram tanaman di kebun!</p>
+              </div>
+            </div>
+
+            <!-- Kanvas Menulis Karakter -->
+            <div class="tracing-canvas-box">
+              <div class="canvas-header">
+                <h4>✍️ Latihan Menulis Karakter (描红与书写)</h4>
+                <p>Tiru goresan karakter dengan jarimu atau mouse di dalam kotak:</p>
+              </div>
+
+              <div class="canvas-frame">
+                <canvas id="tracing-canvas" width="300" height="300"></canvas>
+              </div>
+
+              <div class="canvas-controls">
+                <button class="btn-canvas-action btn-clear" onclick="window.farmGame.clearTracingCanvas()">
+                  🧹 Hapus (重写)
+                </button>
+                <button class="btn-canvas-action btn-submit-write" onclick="window.farmGame.submitWriting()">
+                  ⭐ Selesai Menulis (写好了)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           VIEW 5: MINI-GAMES ARCADE (小游戏乐园)
+           ========================================================================= -->
+      <section id="view-games" class="game-view-section">
+        <div class="section-title-banner">
+          <span class="section-icon">🎮</span>
+          <div>
+            <h2>Arena Mini-Games Mandarin (小游戏乐园)</h2>
+            <p>Mainkan game seru sambil mengasah ketelitian mendengar dan mengingat kata!</p>
+          </div>
+        </div>
+
+        <div class="minigames-nav-tabs">
+          <button class="minigame-tab-btn active" data-game="catch" onclick="window.farmGame.switchGameTab('catch')">
+            🧺 Tangkap Buah (接水果)
+          </button>
+          <button class="minigame-tab-btn" data-game="memory" onclick="window.farmGame.switchGameTab('memory')">
+            🃏 Kartu Memori (翻翻乐)
+          </button>
+          <button class="minigame-tab-btn" data-game="quiz" onclick="window.farmGame.switchGameTab('quiz')">
+            👂 Tebak Suara (听音猜词)
+          </button>
+        </div>
+
+        <div id="minigame-viewport" class="minigame-viewport">
+          <!-- Konten mini-game aktif akan dirender di sini -->
+        </div>
+      </section>
+
+      <!-- =========================================================================
+           VIEW 6: PRESTASI & STIKER PENGHARGAAN (成就簿)
+           ========================================================================= -->
+      <section id="view-achievements" class="game-view-section">
+        <div class="section-title-banner">
+          <span class="section-icon">🏆</span>
+          <div>
+            <h2>Buku Stiker Prestasi (贴纸簿)</h2>
+            <p>Kumpulkan semua stiker prestasi untuk menjadi Master Mandarin Cilik!</p>
+          </div>
+        </div>
+
+        <div id="achievements-grid" class="achievements-grid">
+          <!-- Diisi secara dinamis oleh js/app.js -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="game-footer">
+      <div class="footer-links">
+        <span>🌱 Kebun Mandarin Cilik • Dirancang khusus untuk Belajar Mandarin Siswa Kelas 1 SD</span>
+        <button class="btn-reset-data" onclick="window.farmGame.app.resetProgress()">🔄 Ulang Kebun</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       MODALS INTERAKTIF
+       ========================================================================= -->
+
+  <!-- MODAL 1: PILIH BENIH UNTUK DITANAM -->
+  <div id="seed-modal" class="game-modal-overlay">
+    <div class="game-modal-box">
+      <div class="modal-header">
+        <h3>🌱 Pilih Benih Tanaman (选种子)</h3>
+        <button class="modal-close-btn" onclick="window.farmGame.closeSeedModal()">✖</button>
+      </div>
+      <p class="modal-subtitle">Setiap tanaman mengajarkan kosakata Mandarin yang menarik!</p>
+      <div id="seed-list-container" class="seed-list-container">
+        <!-- Diisi secara dinamis oleh js/farm.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TANTANGAN KUIS EDUKASI MANDARIN -->
+  <div id="quiz-modal" class="game-modal-overlay">
+    <div class="game-modal-box quiz-modal-box">
+      <div class="modal-header">
+        <h3>🎯 Tantangan Petani Cilik (华语小挑战)</h3>
+        <button class="modal-close-btn" onclick="window.farmGame.closeQuizModal()">✖</button>
+      </div>
+      <div id="quiz-content" class="quiz-content">
+        <!-- Diisi secara dinamis oleh kuis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PERAYAAN NAIK LEVEL -->
+  <div id="levelup-modal" class="game-modal-overlay">
+    <div class="game-modal-box levelup-modal-box">
+      <div class="levelup-stars">⭐⭐⭐</div>
+      <h2 class="levelup-title">HORE! NAIK LEVEL! 🎉</h2>
+      <p class="levelup-desc">Hebat sekali! Level Petani Mandarin kamu sekarang:</p>
+      <div class="levelup-number-circle">
+        <span id="levelup-num-display">2</span>
+      </div>
+      <p class="levelup-bonus">Bonus Hadiah: 🪙 +25 Koin Emas!</p>
+      <button class="btn-game-primary" onclick="window.farmGame.closeLevelUpModal()">Lanjutkan Berkebun! 🚀</button>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/curriculum.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/farm.js"></script>
+  <script src="js/barn.js"></script>
+  <script src="js/market.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
